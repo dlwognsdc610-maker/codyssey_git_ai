@@ -89,7 +89,7 @@ def _call_ai_or_exit(
 ) -> ai_client.AICallResult:
     _print_info(f"AI API 요청 중... (model={args.model}, temperature={args.temperature})")
     try:
-        result = ai_client.call_anthropic(
+        result = ai_client.call_llm(
             system=system,
             user=user,
             model=args.model,

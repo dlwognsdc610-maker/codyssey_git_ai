@@ -57,10 +57,19 @@ def is_git_repo(cwd: Path | None = None) -> bool:
 
 
 def get_current_branch(cwd: Path | None = None) -> str:
-    """현재 브랜치 이름. detached HEAD인 경우 'HEAD' 반환."""
-    out = _run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=cwd)
-    return out.strip()
-
+    """현재 브랜치 이름. 초기 커밋 전이거나 detached HEAD도 안전하게 처리."""
+    # symbolic-ref 는 초기 커밋 전에도 동작 (HEAD가 refs/heads/X 를 가리키기만 하면 OK)
+    try:
+        out = _run(["git", "symbolic-ref", "--short", "HEAD"], cwd=cwd)
+        return out.strip()
+    except GitError:
+        pass
+    # detached HEAD
+    try:
+        out = _run(["git", "rev-parse", "--short", "HEAD"], cwd=cwd)
+        return f"detached@{out.strip()}"
+    except GitError:
+        return "(no branch)"
 
 def _parse_status_short(raw: str) -> list[str]:
     """`git status --short` 출력에서 파일 경로만 추출."""
